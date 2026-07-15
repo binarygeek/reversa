@@ -1,0 +1,2 @@
+Never delete, modify, or overwrite pre-existing files from the legacy project.
+Reversa writes only to {{FOLDER_LIST}}.

@@ -20,6 +20,30 @@ Reversa is a team of specialists. Each agent does one thing — and does it well
 
 ---
 
+## Main menu
+
+| What do you want to do? | Command | Team |
+|---|---|---|
+| Discover and document a legacy system | `/reversa` | Reversa Agents Core |
+| Create a new project from an idea | `/reversa-new` | Code New Project Agents |
+| Implement or evolve code from specs | `/reversa-forward` | Code Forward Agents |
+| Plan migration of a legacy system | `/reversa-migrate` | Migration Agents |
+| Generate a visual mini-site for documentation | `/reversa-docs` | Documentation Agents |
+| Understand which agent to use | `/reversa-agents-help` | Agent guide |
+
+The Pricing and Translators teams have specialized commands. Use `/reversa-pricing-profile`, `/reversa-pricing-size`, `/reversa-pricing-estimate`, or `/reversa-n8n` as needed.
+
+---
+
+## 🆕 Reversa New — the product founder
+**Command:** `/reversa-new`
+
+The founder starts with a still-rough idea, investigates the problem, understands who the product is for, consolidates a PRD, and turns everything into specifications ready for implementation.
+
+> Use Reversa New for greenfield projects. It runs `Ideator → Researcher → Drafter → Spec SDD` and delivers the result to `/reversa-forward`.
+
+---
+
 ## 🎼 Reversa — central orchestrator
 **Command:** `/reversa`
 
@@ -122,11 +146,13 @@ The stylist catalogs the wardrobe: color palette, typography, spacing, design to
 ## Recommended Sequence
 
 ```
-/reversa → orchestrates everything automatically
+Legacy project: /reversa → discovery and specifications
+New project:    /reversa-new → PRD and specs → /reversa-forward
+Migration:      /reversa → /reversa-migrate → /reversa-forward
 
-Or manually:
+Manual legacy pipeline:
 Scout → Archaeologist (N sessions) → Detective → Architect → Writer → Reviewer
 
 Optional at any phase:
-Soul Extractor · Visor · Data Master · Design System
+Soul Extractor · Visor · Data Master · Design System · Reversa Docs
 ```

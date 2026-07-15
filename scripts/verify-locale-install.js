@@ -10,7 +10,13 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
-import { cleanupStaging, listAgentIds, stageAgentSource } from '../lib/installer/locale.js';
+import {
+  cleanupStaging,
+  defaultsFromSkillLocale,
+  listAgentIds,
+  normalizeSkillLocale,
+  stageAgentSource,
+} from '../lib/installer/locale.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..');
@@ -24,8 +30,9 @@ const PT_BR_SAMPLE_AGENTS = [
   'reversa-spec-sdd',
 ];
 
+const AGENTS_HELP_ID = 'reversa-agents-help';
+
 const EN_US_SAMPLE_AGENTS = [
-  'reversa-agents-help',
   'reversa',
 ];
 
@@ -126,6 +133,112 @@ function compareLocaleStructure(localeA, localeB) {
   return errors;
 }
 
+function verifyNormalizeSkillLocale() {
+  const errors = [];
+  const cases = [
+    ['pt', 'pt-br'],
+    ['en', 'en-us'],
+    ['pt-br', 'pt-br'],
+    ['en-us', 'en-us'],
+    ['PT', 'pt-br'],
+    ['EN', 'en-us'],
+    [undefined, 'pt-br'],
+    [null, 'pt-br'],
+    ['fr', 'pt-br'],
+  ];
+
+  console.log('Verifying normalizeSkillLocale …\n');
+
+  for (const [input, expected] of cases) {
+    const actual = normalizeSkillLocale(input);
+    if (actual === expected) {
+      console.log(`  ✓ normalizeSkillLocale(${JSON.stringify(input)}) → ${actual}`);
+    } else {
+      errors.push(`  ! normalizeSkillLocale(${JSON.stringify(input)}): expected ${expected}, got ${actual}`);
+    }
+  }
+
+  return errors;
+}
+
+function verifyDefaultsFromSkillLocale() {
+  const errors = [];
+  const cases = [
+    ['pt-br', { chat_language: 'pt-br', doc_language: 'Português' }],
+    ['en-us', { chat_language: 'en-us', doc_language: 'English' }],
+    ['pt', { chat_language: 'pt-br', doc_language: 'Português' }],
+    ['en', { chat_language: 'en-us', doc_language: 'English' }],
+  ];
+
+  console.log('\nVerifying defaultsFromSkillLocale …\n');
+
+  for (const [input, expected] of cases) {
+    const actual = defaultsFromSkillLocale(input);
+    const match = actual.chat_language === expected.chat_language
+      && actual.doc_language === expected.doc_language;
+
+    if (match) {
+      console.log(`  ✓ defaultsFromSkillLocale(${JSON.stringify(input)}) → chat=${actual.chat_language}, doc=${actual.doc_language}`);
+    } else {
+      errors.push(
+        `  ! defaultsFromSkillLocale(${JSON.stringify(input)}): expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`
+      );
+    }
+  }
+
+  return errors;
+}
+
+function verifySkillContent(skillPath, { locale, markers, antiMarkers }) {
+  if (!existsSync(skillPath)) {
+    return [`  - missing SKILL.md after ${locale} stage: ${AGENTS_HELP_ID}`];
+  }
+
+  const content = readFileSync(skillPath, 'utf8');
+  const hasLocale = markers.some(re => re.test(content));
+  const hasOther = antiMarkers.some(re => re.test(content));
+
+  if (!hasLocale || hasOther) {
+    return [`  ! ${AGENTS_HELP_ID}/SKILL.md does not look like ${locale} content`];
+  }
+
+  return [];
+}
+
+function verifyAgentsHelpLocaleStaging() {
+  const errors = [];
+
+  console.log('\nVerifying reversa-agents-help staging by locale …\n');
+
+  if (!listAgentIds().includes(AGENTS_HELP_ID)) {
+    errors.push(`  ! missing manifest agent: ${AGENTS_HELP_ID}`);
+    return errors;
+  }
+
+  for (const [locale, markers, antiMarkers] of [
+    ['pt-br', PT_BR_MARKERS, EN_US_MARKERS],
+    ['en-us', EN_US_MARKERS, PT_BR_MARKERS],
+  ]) {
+    const staged = stageAgentSource(AGENTS_HELP_ID, locale);
+    if (!staged) {
+      errors.push(`  ! failed to stage ${locale}: ${AGENTS_HELP_ID}`);
+      continue;
+    }
+
+    const skillPath = join(staged.stagingDir, 'SKILL.md');
+    const localeErrors = verifySkillContent(skillPath, { locale, markers, antiMarkers });
+    cleanupStaging(staged.stagingDir);
+
+    if (localeErrors.length === 0) {
+      console.log(`  ✓ ${AGENTS_HELP_ID}/SKILL.md spot-check (${locale})`);
+    } else {
+      errors.push(...localeErrors);
+    }
+  }
+
+  return errors;
+}
+
 function verifyPtBrParity() {
   const errors = [];
   const agents = PT_BR_SAMPLE_AGENTS.filter(id => listAgentIds().includes(id));
@@ -212,6 +325,9 @@ function verifyEnUs() {
 
 function main() {
   const totalErrors = [
+    ...verifyNormalizeSkillLocale(),
+    ...verifyDefaultsFromSkillLocale(),
+    ...verifyAgentsHelpLocaleStaging(),
     ...verifyPtBrParity(),
     ...verifyEnUs(),
   ];

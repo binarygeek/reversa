@@ -1,0 +1,2 @@
+Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto legado.
+O Reversa escreve apenas em {{FOLDER_LIST}}.

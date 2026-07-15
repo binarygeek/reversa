@@ -2,6 +2,7 @@
   "version": "{{VERSION}}",
   "project": "",
   "user_name": "",
+  "skill_language": "pt-br",
   "chat_language": "pt-br",
   "doc_language": "Português",
   "answer_mode": "chat",

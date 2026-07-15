@@ -7,8 +7,9 @@ version = "1.0.0"
 
 [user]
 name = ""
+skill_language = "pt-br"
 chat_language = "pt-br"
-doc_language = "pt-br"
+doc_language = "Português"
 
 [output]
 folder = "_reversa_sdd"

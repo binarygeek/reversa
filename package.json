@@ -1,11 +1,14 @@
 {
   "name": "reversa",
-  "version": "1.2.49",
+  "version": "1.2.50-locale.0",
   "description": "Transform legacy systems into executable specifications for AI coding agents",
   "bin": {
     "reversa": "bin/reversa.js"
   },
   "type": "module",
+  "scripts": {
+    "verify:locale": "node scripts/verify-locale-install.js"
+  },
   "keywords": [
     "legacy",
     "reverse-engineering",
